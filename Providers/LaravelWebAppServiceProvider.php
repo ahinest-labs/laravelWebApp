@@ -4,142 +4,84 @@ namespace LaravelWebApp\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use LaravelWebApp\Console\Commands\DeployManifest;
+use LaravelWebApp\Services\MetaService;
 
+/** Integra la configuración, rutas, vistas y recursos publicables de Laravel Web App. */
 class LaravelWebAppServiceProvider extends ServiceProvider
 {
-    /**
-     * Indicates if loading of the provider is deferred.
-     *
-     * @var bool
-     */
-    protected $defer = false;
-
-
-    /**
-     * Boot the application events.
-     *
-     * @return void
-     */
-    public function boot()
+    /** Prepara la configuración antes de registrar el proveedor de rutas. */
+    public function register(): void
     {
         $this->registerConfig();
-        $this->registerIcons();
-        $this->registerViews();
-        $this->registerServiceworker();
-        $this->registerDirective();
-        $this->registerCommands();
-    }
-
-    /**
-     * Register the service provider.
-     *
-     * @return void
-     */
-    public function register()
-    {
         $this->app->register(RouteServiceProvider::class);
     }
 
-    /**
-     * Register config.
-     *
-     * @return void
-     */
-    protected function registerConfig()
+    /** Registra los recursos cuando los demás proveedores ya están disponibles. */
+    public function boot(): void
     {
         $this->publishes([
             __DIR__.'/../Config/config.php' => config_path('laravelwebapp.php'),
         ], 'config');
-        $this->mergeConfigFrom(
-            __DIR__.'/../Config/config.php', 'laravelwebapp'
-        );
+
+        $this->registerIcons();
+        $this->registerViews();
+        $this->registerServiceworker();
+        $this->registerDirective();
+
+        // Artisan::call() también puede ejecutarse después de un arranque HTTP.
+        $this->registerCommands();
     }
 
     /**
-     * Register views.
-     *
-     * @return void
+     * Completa los dos niveles de opciones sin mezclar el contenido de colecciones.
+     * Una configuración en caché ya incluye los valores resueltos al generarla.
      */
-    public function registerViews()
+    protected function registerConfig(): void
     {
-        $viewPath = base_path('resources/views/vendor/laravelwebapp');
+        if ($this->app->configurationIsCached()) {
+            return;
+        }
 
-        $sourcePath = __DIR__.'/../resources/views';
+        $config = $this->app['config'];
+        $defaults = require __DIR__.'/../Config/config.php';
+        $settings = $config->get('laravelwebapp', []) + $defaults;
+        $settings['manifest'] += $defaults['manifest'];
 
-        $this->publishes([
-            $sourcePath => $viewPath
-        ], 'views');
-
-        $this->loadViewsFrom(array_merge(array_map(function ($path) {
-            return $path . '/vendor/laravelwebapp';
-        }, \Config::get('view.paths')), [$sourcePath]), 'laravelwebapp');
+        $config->set('laravelwebapp', $settings);
     }
 
-    /**
-     * Register config.
-     *
-     * @return void
-     */
-    protected function registerIcons()
+    /** Laravel da prioridad a las vistas del consumidor solo si su directorio existe. */
+    public function registerViews(): void
     {
-        $iconsPath = public_path('images/icons');
+        $source = __DIR__.'/../resources/views';
+        $this->publishes([$source => base_path('resources/views/vendor/laravelwebapp')], 'views');
+        $this->loadViewsFrom($source, 'laravelwebapp');
+    }
 
-        $sourcePath = __DIR__.'/../assets/images/icons';
-
+    /** Publica los iconos y las pantallas de inicio en el directorio público. */
+    protected function registerIcons(): void
+    {
         $this->publishes([
-            $sourcePath => $iconsPath
+            __DIR__.'/../assets/images/icons' => public_path('images/icons'),
         ], 'icons');
     }
 
-    /**
-     * Register serviceworker.js.
-     *
-     * @return void
-     */
-    protected function registerServiceworker()
+    /** Conserva la ubicación pública del script del Service Worker. */
+    protected function registerServiceworker(): void
     {
-        $publicPath = public_path();
-
-        $sourcePath = __DIR__.'/../assets/js';
-
-        $this->publishes([
-            $sourcePath => $publicPath
-        ], 'serviceworker');
+        $this->publishes([__DIR__.'/../assets/js' => public_path()], 'serviceworker');
     }
 
-    /**
-     * Register directive.
-     *
-     * @return void
-     */
-    public function registerDirective()
+    /** La directiva genera PHP que consulta el manifiesto al renderizar la vista. */
+    public function registerDirective(): void
     {
-        Blade::directive('laravelWebApp', function () {
-            return (new \LaravelWebApp\Services\MetaService)->render();
-        });
+        Blade::directive('laravelWebApp', static fn (): string => (new MetaService())->render());
     }
 
-    
-    /**
-     * Register the available commands
-     *
-     * @return void
-     */
-    public function registerCommands()
+    /** Expone el comando que escribe el manifiesto estático. */
+    public function registerCommands(): void
     {
-        $this->commands([
-            \LaravelWebApp\Console\Commands\DeployManifest::class,
-        ]);
-        
-    }
-
-    /**
-     * Get the services provided by the provider.
-     *
-     * @return array
-     */
-    public function provides()
-    {
-        return [];
+        $this->commands([DeployManifest::class]);
     }
 }

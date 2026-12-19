@@ -1,14 +1,18 @@
 {
-    "name": "edwinylil1/laravelwebapp",
-    "version": "1.0.0",
-    "description": "Designed to provide an experience similar to a mobile or desktop application.",
+    "name": "ahinest/laravelwebapp",
+    "description": "Web app manifests, Blade metadata and a service worker with an offline page for Laravel.",
     "license": "MIT",
     "keywords": [
         "laravel",
-        "php",
-        "webapp",
-        "progressive web apps"
+        "blade",
+        "web app manifest",
+        "service worker",
+        "pwa"
     ],
+    "support": {
+        "issues": "https://github.com/ahinest-labs/laravelWebApp/issues",
+        "source": "https://github.com/ahinest-labs/laravelWebApp"
+    },
     "authors": [
         {
             "name": "Edwin J. Villegas M.",
@@ -17,14 +21,39 @@
         }
     ],
     "require": {
-        "php": ">=7.2.5"
+        "php": "^8.1",
+        "laravel/framework": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+    },
+    "replace": {
+        "edwinylil1/laravelwebapp": "self.version"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0"
     },
     "autoload": {
         "psr-4": {
             "LaravelWebApp\\": ""
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "LaravelWebApp\\Tests\\": "Tests/"
+        }
+    },
+    "scripts": {
+        "test": "@php vendor/bin/phpunit"
+    },
     "minimum-stability": "stable",
+    "archive": {
+        "exclude": [
+            "/AGENTS.md", "/.github", "/.gitattributes", "/.gitignore", "/.idea", "/.vscode",
+            "/Tests", "/tests", "/phpunit.xml*", "/.phpunit.cache", "/.phpunit.result.cache",
+            "/vendor", "/composer.lock", "/composer.matrix.*", "/node_modules", "/package*.json",
+            "/playwright-report", "/test-results", "/.cache", "/coverage", "/tmp", "/temp",
+            "/.env*", "/.npmrc", "/auth.json", "/credentials.json", "*.log", "*.tmp", "*.bak"
+        ]
+    },
     "extra": {
         "laravel": {
             "providers": [

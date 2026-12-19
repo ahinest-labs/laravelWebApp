@@ -1,0 +1,126 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { laravel: 11, php: '8.2', os: ubuntu-latest }
+          - { laravel: 11, php: '8.3', os: ubuntu-latest }
+          - { laravel: 11, php: '8.4', os: ubuntu-latest }
+          - { laravel: 12, php: '8.2', os: ubuntu-latest }
+          - { laravel: 12, php: '8.3', os: ubuntu-latest }
+          - { laravel: 12, php: '8.4', os: ubuntu-latest }
+          - { laravel: 12, php: '8.5', os: ubuntu-latest }
+          - { laravel: 13, php: '8.3', os: ubuntu-latest }
+          - { laravel: 13, php: '8.4', os: ubuntu-latest }
+          - { laravel: 13, php: '8.5', os: ubuntu-latest }
+          - { laravel: 12, php: '8.3', os: windows-latest }
+    env:
+      LARAVEL: ${{ matrix.laravel }}
+      PHP_LINE: ${{ matrix.php }}
+    steps:
+      - name: Report legacy exposure
+        if: matrix.laravel < 12
+        run: echo "::warning::Laravel ${{ matrix.laravel }} has known security advisories. Exceptions are for isolated compatibility tests only."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, xml, xmlwriter, curl, pdo_sqlite
+          tools: composer:2.11.4
+          coverage: none
+      - name: Validate and resolve the isolated test project
+        shell: bash
+        run: |
+          php -v
+          composer --version
+          composer validate --strict
+          php Tests/matrix.php prepare "$LARAVEL" "$PHP_LINE"
+          COMPOSER=composer.matrix.json composer update --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          COMPOSER=composer.matrix.json composer check-platform-reqs
+          php Tests/matrix.php check "$LARAVEL" "$PHP_LINE"
+      - name: Run PHPUnit including consumer installation and audit
+        run: php vendor/bin/phpunit --do-not-cache-result --log-junit .phpunit.cache/suite.xml --display-skipped
+      - name: Keep failure reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ runner.os }}-${{ matrix.laravel }}-${{ matrix.php }}
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            .phpunit.cache/suite.xml
+            .phpunit.cache/*-audit.json
+            .phpunit.cache/*-packages.json
+            composer.matrix.lock
+
+  browser:
+    name: Service Worker / Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LARAVEL: '12'
+      PHP_LINE: '8.3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, xml, xmlwriter, curl, pdo_sqlite
+          tools: composer:2.11.4
+          coverage: none
+      - name: Validate and resolve the isolated test project
+        shell: bash
+        run: |
+          php -v
+          composer --version
+          composer validate --strict
+          php Tests/matrix.php prepare "$LARAVEL" "$PHP_LINE"
+          COMPOSER=composer.matrix.json composer update --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          COMPOSER=composer.matrix.json composer check-platform-reqs
+          php Tests/matrix.php check "$LARAVEL" "$PHP_LINE"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+          cache: npm
+      - name: Verify development dependencies and worker
+        run: |
+          npm ci
+          npm audit --include=dev
+          npm test
+      - name: Exercise Chromium with one worker
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run test:browser
+      - name: Keep failure reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-chromium
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            .cache/playwright/**/*.xml
+            .cache/playwright/results/
+            .phpunit.cache/*-audit.json
+            .phpunit.cache/*-packages.json
+            composer.matrix.lock

@@ -1,0 +1,10 @@
+{
+    "private": true,
+    "scripts": {
+        "test": "node --test --test-concurrency=1 Tests/Worker/worker.test.mjs",
+        "test:browser": "playwright test --config Tests/Worker/playwright.config.mjs --workers=1"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.66.1"
+    }
+}

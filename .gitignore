@@ -1,3 +1,40 @@
 /.idea
 /.vscode
 /vendor
+
+# Local instructions and dependency resolution
+AGENTS.md
+/composer.lock
+/composer.matrix.json
+/composer.matrix.lock
+/node_modules/
+/playwright-report/
+/test-results/
+
+# Test output and temporary files
+/.phpunit.cache/
+/.phpunit.result.cache
+/phpunit.xml
+/coverage/
+/.cache/
+/tmp/
+/temp/
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local environments and credentials
+.env
+.env.*
+auth.json
+credentials.json
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
