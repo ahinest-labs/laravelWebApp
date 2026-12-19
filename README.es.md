@@ -1,291 +1,181 @@
-# Laravel (WebApp) Aplicaci&oacute;n Web
+# Laravel Web App
 
-[![Laravel 7.x](https://img.shields.io/badge/Laravel-7.x-red.svg)](https://laravel.com/docs/7.x)
-[![Laravel 8.x](https://img.shields.io/badge/Laravel-8.x-red.svg)](https://laravel.com/docs/8.x)
-[![Laravel 9.x](https://img.shields.io/badge/Laravel-9.x-red.svg)](https://laravel.com/docs/9.x)
 [![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
+[![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
+[![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
+[![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
 
-[![Latest Stable Version](http://poser.pugx.org/edwinylil1/laravelwebapp/v)](https://packagist.org/packages/edwinylil1/laravelwebapp)
-[![Total Downloads](http://poser.pugx.org/edwinylil1/laravelwebapp/downloads)](https://packagist.org/packages/edwinylil1/laravelwebapp)
-[![License](http://poser.pugx.org/edwinylil1/laravelwebapp/license)](https://packagist.org/packages/edwinylil1/laravelwebapp)
+[![CI](https://github.com/ahinest-labs/laravelWebApp/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravelWebApp/actions/workflows/tests.yml)
+[![CI legacy](https://github.com/ahinest-labs/laravelWebApp/actions/workflows/tests-legacy.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravelWebApp/actions/workflows/tests-legacy.yml)
+[![Versión estable](https://img.shields.io/packagist/v/ahinest/laravelwebapp)](https://packagist.org/packages/ahinest/laravelwebapp)
+[![Descargas totales](https://img.shields.io/packagist/dt/ahinest/laravelwebapp)](https://packagist.org/packages/ahinest/laravelwebapp)
+[![Licencia MIT](https://img.shields.io/github/license/ahinest-labs/laravelWebApp)](https://github.com/ahinest-labs/laravelWebApp/blob/main/LICENSE)
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/edwinylil1/laravelWebApp)
-[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/edwinylil1/laravelWebApp/blob/main/README.es.md)
+## Guía de uso
 
-Este paquete de Laravel convierte su sitio web en una [aplicaci&oacute;n web](https://developers.google.com/web/progressive-web-apps). Navegar a su sitio en un dispositivo m&oacute;vil o de escritorio le pedir&aacute; que agregue la aplicaci&oacute;n a su pantalla de inicio.
+[![English](https://img.shields.io/badge/lang-en-red.svg)](README.md)
+[![Español](https://img.shields.io/badge/lang-es-yellow.svg)](README.es.md)
 
-Podr&aacute; ver el icono lanzador de su aplicaci&oacute;n desde la pantalla de inicio, al pulsar se mostrar&aacute; su aplicaci&oacute;n web. Como tal, es fundamental que su aplicaci&oacute;n proporcione toda la navegaci&oacute;n dentro del HTML (sin depender del bot&oacute;n de avance o retroceso del navegador). 
+Laravel Web App añade un manifiesto de aplicación web y metadatos para móviles a un sitio Laravel. Si una petición de documento falla por falta de red, un Service Worker puede mostrar un aviso público sin conexión.
 
-Puedes ver tambi&eacute;n el [Laravel Web App Demo](https://github.com/edwinylil1/laravelWebAppDemo)
+## Características
 
-Requisitos
-=====
-Este tipo de aplicaciones web requieren HTTPS para activar la funcionalidad de instalaci&oacute;n, a menos que se proporcionen desde localhost. Si a&uacute;n no est&aacute;s usando HTTPS en tu sitio, consulta Let's Encrypt y ZeroSSL 
+- Servir un manifiesto traducido desde Laravel o generar un archivo estático para el servidor web.
+- Renderizar metadatos con escape HTML mediante `@laravelWebApp`. Usar los iconos y pantallas de inicio incluidos o aportar imágenes propias.
+- Registrar el Worker en el origen de la aplicación. El sitio sigue gestionando sus páginas, navegación y recursos.
 
-## Instalaci&oacute;n
+## Requisitos y compatibilidad
 
-Puedes agregar lo siguiente a tu archivo compositor.json:
+El paquete requiere PHP `^8.1` y `laravel/framework` `^10.0 || ^11.0 || ^12.0 || ^13.0`. El framework determina el mínimo efectivo. La tabla recoge pruebas locales en Linux con intérpretes reales.
 
-```json
-"require": {
-    "edwinylil1/laravelwebapp": "~1.0.0",
-},
-```
+| Laravel | PHP mínimo | PHP probado localmente |
+| --- | --- | --- |
+| 10.x | 8.1 | 8.1, 8.2, 8.3 |
+| 11.x | 8.2 | 8.2, 8.3, 8.4 |
+| 12.x | 8.2 | 8.2, 8.3, 8.4, 8.5 |
+| 13.x | 8.3 | 8.3, 8.4, 8.5 |
 
-o ejecutar:
+**Advertencia de seguridad.** Laravel 10 y 11 tienen avisos de seguridad pendientes. Estas filas comprueban la compatibilidad en entornos aislados. Para producción, utilizar una versión con mantenimiento y parches de seguridad. Consultar [Seguridad](#seguridad).
+
+## Instalación
+
+Respaldar los archivos publicados existentes antes de ejecutar estos comandos en la aplicación.
 
 ```bash
-composer require edwinylil1/laravelwebapp --prefer-dist
+composer require "ahinest/laravelwebapp:^2.0"
+php artisan vendor:publish --provider="LaravelWebApp\Providers\LaravelWebAppServiceProvider" --tag=icons
+php artisan vendor:publish --provider="LaravelWebApp\Providers\LaravelWebAppServiceProvider" --tag=serviceworker
 ```
 
-### Publicar
+Laravel descubre automáticamente `LaravelWebApp\Providers\LaravelWebAppServiceProvider`. Si el descubrimiento está desactivado, registrarlo en la lista de proveedores de la aplicación. Servir el directorio público mediante HTTPS o usar localhost en desarrollo. El navegador debe admitir Service Workers y permitir el script de registro.
 
-Debemos hacer p&uacute;blicos los archivos del paquete en la aplicaci&oacute;n :
+## Configuración
 
-```bash
-php artisan vendor:publish --provider="LaravelWebApp\Providers\LaravelWebAppServiceProvider"
-```
+Usar el mismo comando de publicación con el `--tag` deseado. Conservar el filtro del proveedor porque otros paquetes pueden compartir etiquetas. De forma predeterminada se conservan los archivos existentes.
 
-### Configuraci&oacute;n
+| Etiqueta | Destino |
+| --- | --- |
+| `config` | `config/laravelwebapp.php` |
+| `views` | `resources/views/vendor/laravelwebapp/` |
+| `icons` | `public/images/icons/` |
+| `serviceworker` | `public/serviceworker.js`, `public/laravelwebapp-offline.html` |
 
-Puede configurar el nombre, la descripci&oacute;n, los &iacute;conos, las presentaciones y m&aacute;s de su aplicaci&oacute;n en el archivo creado en `config/laravelwebapp.php`.
+El paquete completa las claves ausentes en la raíz de `laravelwebapp` y dentro de `manifest`. Cada colección indicada sustituye por completo la predeterminada, incluso con un `[]` explícito. Las dos rutas utilizan la primera lista de middleware definida, en este orden — `laravelwebapp.middleware`, `laravelwebapp.manifest.middleware` y finalmente `['web']`. Una lista vacía elimina ese grupo.
 
-Ejemplo del archivo:
+| Opciones de manifest | Valores predeterminados |
+| --- | --- |
+| `name`, `short_name` | `APP_NAME_WA` y `APP_SN_WA`, ambas con valor inicial `My Web App` |
+| `description` | `APP_DESCRIPTION_WA`, con valor inicial `Made with love by EVillegas` |
+| `lang`, `start_url` | `app.locale`, `/` |
+| `display`, `orientation`, `status_bar` | `standalone`, `any`, `black` |
+| `theme_color`, `background_color` | `#69F78C`, `#A1F188` |
+| `icons`, `splash`, `shortcuts`, `custom` | Ocho iconos PNG, once pantallas de inicio, un acceso directo a `/` y ninguna extensión |
+
+Por ejemplo, una aplicación con rutas de libros puede usar este archivo parcial en `config/laravelwebapp.php`.
 
 ```php
-'manifest' => [
-        'name' => env('APP_NAME_WA', 'My Web App'),
-        'short_name' => env('APP_SN_WA', 'My Web App'),
-        'description' => env('APP_DESCRIPTION_WA', 'Made with love by EVillegas'),
-        'middleware' => ['web'],
-        'start_url' => '/',
-        'lang' => config('app.locale'),
-        'background_color' => '#A1F188',
-        'theme_color' => '#69F78C',
-        'display' => 'standalone',
-        'orientation'=> 'any',
-        'status_bar'=> 'black',
-        'icons' => [
-            '72x72' => [
-                'path' => '/images/icons/icon-72x72.png',
-                'purpose' => 'any'
-            ], ...
-        ],
-        'splash' => [
-            '640x1136' => '/images/icons/splash-640x1136.png',
-            '750x1334' => '/images/icons/splash-750x1334.png',
-            '828x1792' => '/images/icons/splash-828x1792.png', ...
-        ],
-        'shortcuts' => [
-            [
-                'name' => 'Shortcut Link 1',
-                'description' => 'Shortcut Link 1 Description',
-                'url' => '/',
-                'icons' => [
-                    "src" => "/images/icons/icon-72x72.png",
-                    "purpose" => "any"
-                ]
-            ]
-        ],
-        'custom' => []
-    ]
-```
-Puede especificar el tama&ntilde;o de cada icono como clave de la matriz o especificarlo:
+<?php
 
-```
-[
-    'path' => '/images/icons/icon-512x512.png',
-    'sizes' => '512x512',
-    'purpose' => 'any'
-],
-
+return [
+    'middleware' => ['web'],
+    'manifest' => [
+        'name' => 'Library',
+        'short_name' => 'Books',
+        'start_url' => 'books/',
+        'shortcuts' => [['name' => 'New books', 'url' => 'books/new']],
+        'custom' => ['scope' => 'books/', 'categories' => ['books']],
+    ],
+];
 ```
 
-Observaci&oacute;n: en la etiqueta `custom` puede insertar etiquetas personalizadas en `manifest.json`, por ejemplo:
+## Uso
 
-```php
-...
-'custom' => [
-    'tag_name' => 'tag_value',
-    'tag_name_2' => 'tag_value_2',
-    ...
-]
-...
-```
+Incluir la directiva una sola vez en `resources/views/layouts/app.blade.php`. La vista de `/offline` extiende `layouts.app` y proporciona la sección `content`.
 
-Necesitamos agregar la directiva Blade del paquete `@laravelWebApp` a nuestros encabezados `<head>`.
-
-```html
+```blade
+<!doctype html>
 <html>
 <head>
-    <title>@yield('title')</title>
-    ...
+    <title>{{ config('app.name') }}</title>
     @laravelWebApp
 </head>
 <body>
-    ...
-    My content
-    ...
+    @yield('content')
 </body>
 </html>
 ```
 
-Esto debe incluir las metaetiquetas apropiadas, el enlace a `manifest.json` y el script del serviceworker.
+Inspeccionar la cabecera renderizada y abrir `/manifest.json`. En una instalación bajo `https://example.org/shop`, el ejemplo enlaza `/shop/manifest.json` y empieza en `https://example.org/shop/books/`. El Worker se registra desde `/shop/serviceworker.js` con ámbito `/shop/`. Estas URL se mantienen al navegar por páginas anidadas o usar un CDN en `ASSET_URL`. Definir `APP_URL` con la base completa de la aplicación para Artisan. Vite, Mix y los recursos compilados corresponden a la aplicación. La directiva funciona sin ambos compiladores.
 
+## Personalización
 
-si ven el c&oacute;digo desde su navegador quedara como este ejemplo:
+- `ManifestService::generate()` devuelve un array. Publica los campos conocidos y las extensiones explícitas de `custom`. Cada clave de `custom` sustituye el campo correspondiente antes de validarlo. `middleware` y `custom` permanecen internos. El nombre, nombre corto, descripción y textos de accesos directos aceptan claves de traducción de Laravel.
+- Usar extensiones compatibles con JSON. Los ciclos, el UTF-8 inválido, las funciones anónimas y los valores incorrectos en campos conocidos producen `InvalidArgumentException`. Los serializadores propios deben devolver datos estables. La validación cubre los campos que interpreta el paquete.
+- Las URL de navegación deben usar HTTP o HTTPS en el mismo origen. Tanto `books/` como `/books/` se resuelven desde la base de la aplicación. Un `scope` explícito debe incluir la URL de inicio y cada acceso directo. Los accesos directos requieren `name` y `url`. El campo opcional `icons` admite un descriptor con `src` o una lista.
+- Ejemplo de iconos disponibles en la aplicación — `'icons' => ['192x192' => ['path' => 'brand/logo.png', 'purpose' => 'any']]`. Un `sizes` explícito tiene prioridad sobre la clave de tamaño. Usar dimensiones positivas o `any` y propósitos `any`, `maskable` o `monochrome`. El MIME se deduce de la ruta y se omite si se desconoce. Sin iconos se omiten sus enlaces. Solo se enlazan resoluciones reconocidas presentes en `splash`.
+- Las imágenes incluidas siguen la base de la aplicación. El recurso personalizado `brand/logo.png` se resuelve bajo esa base, `/shared/logo.png` conserva la raíz del servidor y las URL absolutas de CDN se mantienen. Personalizar las copias publicadas de `meta.blade.php` u `offline.blade.php` del espacio de vistas `laravelwebapp::`.
 
-```html
-<!-- Web Application Manifest -->
-<link rel="manifest" href="/manifest.json">
-<!-- Chrome for Android theme color -->
-<meta name="theme-color" content="#000000">
+## Rutas y comandos
 
-<!-- Add to home screen for Chrome on Android -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="application-name" content="PWA">
-<link rel="icon" sizes="512x512" href="/images/icons/icon-512x512.png">
+| Interfaz | Comportamiento |
+| --- | --- |
+| `GET /manifest.json` · `laravelwebapp.manifest` | Respuesta dinámica `application/json`. Si falla la generación, devuelve un error JSON genérico con estado 500. |
+| `GET /offline` | Renderiza `laravelwebapp::offline` mediante Laravel. El Worker utiliza un aviso estático independiente. |
+| `php artisan webapp:manifest-deploy` | Escribe `public/manifest.json` con el idioma actual. También se puede invocar con `Artisan::call('webapp:manifest-deploy')`. |
 
-<!-- Add to home screen for Safari on iOS -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="WebApp">
-<link rel="apple-touch-icon" href="/images/icons/icon-512x512.png">
+El comando valida y codifica antes de escribir un archivo temporal exclusivo junto al destino. Comprueba la escritura, cierra el archivo y lo renombra. Se requieren permisos de creación y reemplazo en el directorio público. Los fallos devuelven un código distinto de cero y conservan el manifiesto anterior. Un archivo físico puede tener prioridad sobre Laravel y evitar el middleware de la ruta. Regenerarlo cuando cambien configuración, traducciones o URL base.
 
-<link href="/images/icons/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1242x2208.png" media="(device-width: 621px) and (device-height: 1104px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1668x2224.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
-<link href="/images/icons/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image" />
+En Windows, `view:cache` puede compilar la plantilla con una clave distinta de la que utiliza la búsqueda por nombre. La vista se renderiza, aunque puede volver a compilarse. También sucede sin el proveedor.
 
-<!-- Tile for Win8 -->
-<meta name="msapplication-TileColor" content="#A1F188">
-<meta name="msapplication-TileImage" content="/images/icons/icon-512x512.png">
+## Funcionamiento sin conexión
 
-<script type="text/javascript">
-    // Initialize the service worker
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/serviceworker.js', {
-            scope: '.'
-        }).then(function (registration) {
-            // Registration was successful
-            console.log('Laravel WebApp: ServiceWorker registration successful with scope: ', registration.scope);
-        }, function (err) {
-            // registration failed :(
-            console.log('Laravel WebApp: ServiceWorker registration failed: ', err);
-        });
-    }
-</script>
+El Worker consulta la red para navegaciones GET de documentos dentro de su origen y ámbito. Entrega los errores HTTP sin sustituirlos. Solo muestra el aviso ante un fallo de red. Quedan fuera las cancelaciones, peticiones con `Authorization`, URL con consulta (incluidos formularios GET), el prefijo relativo `api`, marcos, recursos y solicitudes fetch/XHR. Revisar los demás prefijos de API de la aplicación.
+
+Solo se almacena `laravelwebapp-offline.html`. Servirlo como HTML público autocontenido con estado 200, sin redirecciones, cookies, personalización ni datos privados. Mantener `<meta name="laravelwebapp-offline" content="public">`. El Worker lo solicita sin credenciales y rechaza respuestas privadas, no almacenables o inesperadas. Un aviso integrado con estado 503 cubre la ausencia del recurso o fallos de almacenamiento. Las páginas y operaciones de los usuarios nunca se guardan para uso sin conexión.
+
+Publicar el HTML antes del Worker. Incrementar `CACHE_VERSION` al cambiar el aviso o la política de almacenamiento. La activación sigue el ciclo del navegador y solo retira versiones anteriores de la caché del paquete para el mismo ámbito. Se respeta el registro de otro script en ese ámbito. Los nombres de caché reducen colisiones accidentales. Las aplicaciones del mismo origen pueden acceder al almacenamiento de caché de las demás.
+
+## Actualización desde 1.0.0
+
+1. Revisar la tabla de compatibilidad. La versión 1.0.0 declaraba PHP `>=7.2.5` sin una restricción explícita del framework. Respaldar configuración, vistas, scripts e imágenes publicados.
+2. Sustituir expresamente el requisito Composer cuando se publique el paquete nuevo. `replace: self.version` cubre la versión equivalente del nombre anterior. La versión 2.0.0 no satisface `^1.0`.
+
+```bash
+composer remove edwinylil1/laravelwebapp --no-update
+composer require "ahinest/laravelwebapp:^2.0" --no-update
+composer update edwinylil1/laravelwebapp ahinest/laravelwebapp --with-all-dependencies
 ```
 
+3. Conservar el namespace `LaravelWebApp\` y `config/laravelwebapp.php`. Comprobar la precedencia del middleware. Validar URL, tamaños y accesos directos, trasladar las extensiones a `manifest.custom` y revisar las colecciones vacías.
+4. Comparar las copias con `vendor/ahinest/laravelwebapp`. Integrar manualmente los cambios en las vistas Blade personalizadas, el registro y el Worker. Usar los comandos de publicación para añadir recursos ausentes, incluido el HTML sin conexión. Actualizar `icon-96x96.png` si se conserva la imagen original anterior. Respetar los diseños personalizados.
+5. Regenerar las cachés de configuración, rutas y vistas que use el despliegue. Regenerar el manifiesto estático si existe. Revisar registros relativos antiguos del Worker y cachés `webapp-*`. Confirmar a qué aplicación pertenecen antes de retirarlos.
 
-Soluci&oacute;n de problemas
-=====
-Mientras ejecuta el servidor de prueba Laravel:
+## Pruebas
 
-1. Verifique que se esté entregando el `/manifest.json`
-1. Verifique que se esté entregando el `/serviceworker.js`
-1. Utilice la pesta&ntildea Aplicaci&oacute;n en las Herramientas para desarrolladores de Chrome para verificar que la aplicaci&oacute;n web est&eacute; configurada correctamente.
-1. Utilice el enlace "Agregar a la pantalla de inicio" en la pesta&ntilde;a Aplicaci&oacute;n para verificar que puede agregar la aplicaci&oacute;n correctamente.
+Desde una copia del repositorio con Composer, Node.js y npm, ejecutar los siguientes comandos. El consumidor independiente necesita acceso a los repositorios Composer. Las pruebas de navegador usan un solo worker y un perfil temporal de Chromium.
 
-El trabajador de servicio
-=====
-De forma predeterminada, el trabajador de servicio implementado por esta aplicaci&oacute;n es:
-
-```js
-var staticCacheName = "webapp-v" + new Date().getTime();
-var filesToCache = [
-    '/offline',
-    '/css/app.css',
-    '/js/app.js',
-    '/images/icons/icon-72x72.png',
-    '/images/icons/icon-96x96.png',
-    '/images/icons/icon-128x128.png',
-    '/images/icons/icon-144x144.png',
-    '/images/icons/icon-152x152.png',
-    '/images/icons/icon-192x192.png',
-    '/images/icons/icon-384x384.png',
-    '/images/icons/icon-512x512.png',
-    '/images/icons/splash-640x1136.png',
-    '/images/icons/splash-750x1334.png',
-    '/images/icons/splash-828x1792.png',
-    '/images/icons/splash-1125x2436.png',
-    '/images/icons/splash-1242x2208.png',
-    '/images/icons/splash-1242x2688.png',
-    '/images/icons/splash-1284x2778.png',
-    '/images/icons/splash-1536x2048.png',
-    '/images/icons/splash-1668x2224.png',
-    '/images/icons/splash-1668x2388.png',
-    '/images/icons/splash-2048x2732.png',
-];
-
-// Cache on install
-self.addEventListener("install", event => {
-    this.skipWaiting();
-    event.waitUntil(
-        caches.open(staticCacheName)
-            .then(cache => {
-                return cache.addAll(filesToCache);
-            })
-    )
-});
-
-// Clear cache on activate
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(cacheNames => {
-            return Promise.all(
-                cacheNames
-                    .filter(cacheName => (cacheName.startsWith("webapp-")))
-                    .filter(cacheName => (cacheName !== staticCacheName))
-                    .map(cacheName => caches.delete(cacheName))
-            );
-        })
-    );
-});
-
-// Serve from Cache
-self.addEventListener("fetch", event => {
-    event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                return response || fetch(event.request);
-            })
-            .catch(() => {
-                return caches.match('offline');
-            })
-    )
-});
+```bash
+composer install
+composer check-platform-reqs
+composer audit --locked
+composer test
+npm ci
+npm audit --include=dev
+npm test
+npx playwright install chromium --only-shell
+npm run test:browser
 ```
 
-Para personalizar la funcionalidad del trabajador del servicio, en el archivo `public_path/serviceworker.js`.
+Chromium comprueba el registro, ciclo de vida y comportamiento sin conexión del Worker. Queda pendiente verificar la instalación en Android, iOS y sistemas de escritorio.
 
-La vista fuera de l&iacute;nea
+## Seguridad
 
-=====
-De forma predeterminada, la vista sin conexi&oacute;n se encuentra en `resources/views/vendor/laravelwebapp/offline.blade.php`
-Para personalizar, actualice este archivo
+Ejecutar `composer audit --locked` con el lock de la aplicación. Las pruebas aisladas de Laravel 10.50.5 y 11.57.2 admiten únicamente identificadores revisados para esas versiones y, en Laravel 10, Carbon 2.73.0. Las auditorías siguen mostrando esos avisos. No trasladar las excepciones a producción. Comunicar los problemas sensibles en privado al [mantenedor](mailto:devvillegas@proton.me).
 
-```html
-@extends('layouts.app')
+## Historial
 
-@section('content')
+Consultar el [historial de cambios](CHANGELOG.es.md).
 
-    <h1>Connect to the internet to continue.</h1>
+## Licencia
 
-@endsection
-```
-
-## Contribuir
-
-¡Contribuir es f&aacute;cil! Simplemente bifurque el repositorio, realice los cambios y luego env&iacute;e una solicitud de extracci&oacute;n en GitHub. Si su RP languidece en la cola y parece que no sucede nada, env&iacute;e a EVillegas un [email](mailto:devvillegas@proton.me).
-
-## Donaciones
-#### Por paypal: para devvillegas@proton.me
-#### Por Id Binance: 359233003
+[MIT](LICENSE).

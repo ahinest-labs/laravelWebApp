@@ -3,40 +3,24 @@
 namespace LaravelWebApp\Providers;
 
 use Illuminate\Routing\Router;
-use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
+/** Carga únicamente las rutas del paquete y deja la caché global a la aplicación. */
 class RouteServiceProvider extends ServiceProvider
 {
-    /**
-     * The root namespace to assume when generating URLs to actions.
-     *
-     * @var string
-     */
-    protected $rootUrlNamespace = 'LaravelWebApp\Http\Controllers';
-
-    /**
-     * Called before routes are registered.
-     *
-     * Register any model bindings or pattern based filters.
-     *
-     * @param  Router $router
-     * @return void
-     */
-    public function before(Router $router)
+    public function boot(Router $router): void
     {
-        //
+        $this->map($router);
     }
 
-    /**
-     * Define the routes for the application.
-     *
-     * @return void
-     */
-    public function map(Router $router)
+    /** Conserva el punto de extensión histórico para consumidores del proveedor. */
+    public function before(Router $router): void
     {
-        \Route::group(['middleware' => config('laravelwebapp.middleware', ['web']), 'namespace' => $this->rootUrlNamespace], function()
-        {
-            require __DIR__ . '/../Http/routes.php';
-        });
+    }
+
+    /** Omite la carga del archivo cuando Laravel utiliza rutas en caché. */
+    public function map(Router $router): void
+    {
+        $this->loadRoutesFrom(__DIR__.'/../Http/routes.php');
     }
 }
